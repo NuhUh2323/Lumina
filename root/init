@@ -1,0 +1,14 @@
+#!/bin/busybox sh
+export PATH=/usr/local/bin:/usr/bin:/bin:/sbin
+/bin/busybox mount -t devtmpfs devtmpfs /dev
+/bin/busybox mount -t proc proc /proc
+/bin/busybox mount -t sysfs sysfs /sys
+/bin/busybox mkdir -p /dev/pts /dev/shm
+/bin/busybox mount -t devpts -o mode=620,ptmxmode=666 devpts /dev/pts
+/bin/busybox mount -t tmpfs -o mode=1777 tmpfs /dev/shm
+/bin/busybox hostname lumina
+/bin/busybox setfont -C /dev/tty1 /usr/share/consolefonts/lumina.psf 2>/dev/null || true
+case " $(/bin/busybox cat /proc/cmdline) " in
+  *" lumina.serial "*) echo 'ttyS0::respawn:/bin/lumina-session' >> /etc/inittab ;;
+esac
+exec /sbin/init

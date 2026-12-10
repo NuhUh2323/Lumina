@@ -1,0 +1,78 @@
+#!/bin/sh
+set -eu
+
+usage() {
+    printf '%s\n' 'Usage:' \
+        '  buildapp c OUTPUT SOURCE.c [SOURCE.c ...]' \
+        '  buildapp go OUTPUT [PACKAGE]' \
+        '  buildapp install BINARY [DIRECTORY]' >&2
+    exit 2
+}
+
+need() {
+    command -v "$1" >/dev/null 2>&1 || {
+        printf 'buildapp: %s is required on the build host\n' "$1" >&2
+        exit 1
+    }
+}
+
+test "$#" -ge 2 || usage
+operation=$1
+output=$2
+shift 2
+case "$operation" in
+    c)
+        test "$#" -ge 1 || usage
+        need "${CC:-musl-gcc}"
+        ;;
+    go)
+        test "$#" -le 1 || usage
+        need go
+        ;;
+    install)
+        test "$#" -le 1 || usage
+        source=$output
+        test -f "$source" || {
+            printf 'buildapp: cannot read %s\n' "$source" >&2
+            exit 1
+        }
+        directory=${1:-/usr/local/bin}
+        mkdir -p -- "$directory"
+        output=$directory/${source##*/}
+        ;;
+    *) usage ;;
+esac
+
+if test -d "$output"; then
+    printf 'buildapp: output is a directory: %s\n' "$output" >&2
+    exit 1
+fi
+case "$output" in
+    /*|./*|../*) ;;
+    *) output=./$output ;;
+esac
+temporary=$(mktemp "${output}.XXXXXX")
+trap 'rm -f -- "$temporary"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+case "$operation" in
+    c) "${CC:-musl-gcc}" -O2 -static -o "$temporary" "$@" ;;
+    go) CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o "$temporary" "${1:-.}" ;;
+    install) cp -- "$source" "$temporary" ;;
+esac
+case "$operation" in
+    c|go)
+        if command -v readelf >/dev/null 2>&1; then
+            header=$(LC_ALL=C readelf -h "$temporary")
+            segments=$(LC_ALL=C readelf -l "$temporary")
+            if ! printf '%s\n' "$header" | grep -q 'Machine:.*X86-64' ||
+               printf '%s\n' "$segments" | grep -q 'INTERP'; then
+                printf '%s\n' 'buildapp: expected a static Linux x86-64 ELF' >&2
+                exit 1
+            fi
+        fi
+        ;;
+esac
+chmod 755 "$temporary"
+mv -f -- "$temporary" "$output"
+printf '%s\n' "$output"

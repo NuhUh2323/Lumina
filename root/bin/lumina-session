@@ -1,0 +1,20 @@
+#!/bin/sh
+export HOME=/root TERM=linux USER=root
+export PATH=/usr/local/bin:/usr/bin:/bin:/sbin
+export LANG=C.UTF-8
+export PS1='lumina# '
+cd "$HOME" || exit 1
+. /etc/os-release
+
+if test -x /usr/bin/lumina-install; then
+    case " $(cat /proc/cmdline) " in
+        *" lumina.install "*) /usr/bin/lumina-install ;;
+    esac
+fi
+
+printf '\n%s\n  nfetch   system information\n  lumina-wm   graphical terminal windows\n  net-up [interface]   Ethernet DHCP\n  moon URL   text browser\n' "$PRETTY_NAME"
+if test -x /usr/bin/lumina-install; then
+    printf '  lumina-install   disk installer\n'
+fi
+printf '\n'
+exec /bin/sh -i

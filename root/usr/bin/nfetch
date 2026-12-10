@@ -1,0 +1,13 @@
+#!/bin/sh
+. /etc/os-release
+cpu=$(awk -F ': *' '/^model name/ {print $2; exit}' /proc/cpuinfo)
+mem=$(awk '/^MemTotal:/ {total=$2} /^MemAvailable:/ {available=$2} END {printf "%d / %d MiB", (total-available)/1024, total/1024}' /proc/meminfo)
+up=$(awk '{s=int($1); printf "%dd %02dh %02dm", s/86400, s/3600%24, s/60%60}' /proc/uptime)
+printf '%-18s  %s\n' \
+    '       .--.' "$PRETTY_NAME" \
+    '      |o_o |' "Kernel   $(uname -sr)" \
+    '      |:_/ |' "Arch     $(uname -m)" \
+    '     //   \ \' "CPU      $cpu" \
+    '    (|  ☾  | )' "Memory   $mem" \
+    '   /\_   _/\' "Uptime   $up" \
+    '   \___)=(___/' 'Shell    BusyBox ash'

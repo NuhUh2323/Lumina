@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+if test "$#" -gt 1; then echo 'Usage: net-up [interface]' >&2; exit 2; fi
+interface=${1:-}
+if test -z "$interface"; then
+    for device in /sys/class/net/*; do
+        name=${device##*/}
+        test "$name" = lo && continue
+        ip link set dev "$name" up || continue
+        test -n "$interface" || interface=$name
+        if test "$(cat "$device/carrier" 2>/dev/null || true)" = 1; then interface=$name; break; fi
+    done
+fi
+test -n "$interface" || { echo 'No Ethernet interface found' >&2; exit 1; }
+ip link set dev lo up
+ip link set dev "$interface" up
+exec udhcpc -i "$interface" -b -t 4 -T 3 -s /etc/lumina-dhcp
