@@ -99,3 +99,8 @@ Install `qemu-system-x86` and `ovmf` to test USB boot with `python3 scripts/test
 - The Lumina console font uses Terminus Font with Cyrillic glyphs and a crescent moon. [Terminus Font source](https://terminus-font.sourceforge.net/)
 - curl 8.24.0 and OpenSSL 3.5.10. [curl source](https://curl.se/download.html) · [OpenSSL source](https://openssl-library.org/source/)
 - Mozilla root certificates. [Certificate bundle archive](https://curl.se/ca/cacert-2026-12-03.pem)
+
+## Credits
+
+- NuhUh2323 — Creator and maintainer of Lumina.
+- OpenAI Codex (ChatGPT) — AI-assisted development.
