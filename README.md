@@ -1,10 +1,10 @@
-# Lumina Live 0.3.0 “Selene”
+# Lumina Live 1.0.0 “Selene”
 
 Lumina is a minimal, Unix-like live system for x86-64 computers. It uses Linux 6.18.67, a small init script, BusyBox with musl, and GRUB. Debian, including Debian under WSL, provides the build tools. The finished image boots on its own and keeps its live root filesystem in RAM.
 
 ## Boot from USB
 
-1. In Rufus, select your USB drive and `dist/Lumina-Live-0.3.0-x86_64.iso`. Writing the image erases the selected USB drive.
+1. In Rufus, select your USB drive and `dist/Lumina-Live-1.0.0-x86_64.iso`. Writing the image erases the selected USB drive.
 2. Click **Start**. When Rufus asks how to write the image, select **DD Image mode** to preserve the hybrid ISO's boot layout. [Rufus FAQ](https://github.com/pbatard/rufus/wiki/FAQ)
 3. Select the USB drive in your computer's boot menu. The image supports legacy BIOS and x86-64 UEFI with Secure Boot disabled.
 4. In GRUB, choose **Lumina Live 0.3.0**. The console appears after a few seconds. Select the **serial console** entry to use a serial terminal.
